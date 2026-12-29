@@ -1,0 +1,30 @@
+name: Windows VST3
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -B build -A x64
+          cmake --build build --config Release --parallel
+      - name: Test the sound engine
+        shell: bash
+        run: '"$(find build -name MazokTests.exe | head -1)"'
+      - name: Test the plug-in in a host
+        shell: bash
+        run: |
+          curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          unzip -q pluginval.zip
+          ./pluginval.exe --strictness-level 8 --validate-in-process --validate build/Mazok_artefacts/Release/VST3/Mazok.vst3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mazok-VST3-Windows
+          path: build/Mazok_artefacts/Release/VST3/
+          if-no-files-found: error
