@@ -14,17 +14,25 @@ jobs:
         run: |
           cmake -B build -A x64
           cmake --build build --config Release --parallel
-      - name: Test the sound engine
+      - name: Test the sound engines
         shell: bash
-        run: '"$(find build -name MazokTests.exe | head -1)"'
-      - name: Test the plug-in in a host
+        run: |
+          "$(find build -name MazokTests.exe | head -1)"
+          "$(find build -name KuznyaTests.exe | head -1)"
+      - name: Test the plug-ins in a host
         shell: bash
         run: |
           curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
           /c/Windows/System32/tar.exe -xf pluginval.zip
           ./pluginval.exe --strictness-level 8 --validate-in-process --validate build/Mazok_artefacts/Release/VST3/Mazok.vst3
+          ./pluginval.exe --strictness-level 8 --validate-in-process --validate build/kuznya/Kuznya_artefacts/Release/VST3/Kuznya.vst3
       - uses: actions/upload-artifact@v4
         with:
           name: Mazok-VST3-Windows
           path: build/Mazok_artefacts/Release/VST3/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kuznya-VST3-Windows
+          path: build/kuznya/Kuznya_artefacts/Release/VST3/
           if-no-files-found: error

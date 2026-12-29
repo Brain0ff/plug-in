@@ -36,3 +36,5 @@ target_sources(MazokTests PRIVATE tests/Tests.cpp src/Engine.cpp src/Processor.c
 target_include_directories(MazokTests PRIVATE src)
 target_compile_definitions(MazokTests PRIVATE JucePlugin_Name="Mazok" JUCE_MODAL_LOOPS_PERMITTED=1)
 target_link_libraries(MazokTests PRIVATE mazok_common)
+
+add_subdirectory(kuznya)
